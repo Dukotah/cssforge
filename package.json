@@ -1,0 +1,27 @@
+{
+  "name": "cssforge",
+  "version": "1.0.0",
+  "description": "Visual CSS toolkit — generate gradients, box shadows, text shadows, border-radius and clip-path with sliders and copy production-ready CSS, SCSS or Tailwind instantly. No signup.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Dukotah",
+  "homepage": "https://dukotah.github.io/cssforge/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Dukotah/cssforge.git"
+  },
+  "scripts": {
+    "test": "node --test"
+  },
+  "keywords": [
+    "css",
+    "gradient-generator",
+    "box-shadow",
+    "text-shadow",
+    "border-radius",
+    "clip-path",
+    "tailwind",
+    "scss",
+    "generator"
+  ]
+}

@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CSSForge — Visual CSS Gradient, Shadow, Radius & Clip-Path Generator</title>
+<meta name="description" content="Generate CSS gradients, box shadows, text shadows, border-radius and clip-path visually. Tweak sliders and copy production-ready CSS, SCSS or Tailwind instantly. No signup." />
+<link rel="stylesheet" href="styles/main.css" />
+</head>
+<body>
+<header>
+  <h1>CSSForge</h1>
+  <p>Generate gradients, box shadows, text shadows, border-radius and clip-path visually. Tweak the sliders, copy production-ready CSS, SCSS or Tailwind instantly. No signup.</p>
+</header>
+
+<main>
+  <nav class="tabs" role="tablist" aria-label="CSS property">
+    <button class="tab" role="tab" id="tab-gradient" aria-controls="panel-gradient" aria-selected="true">Gradient</button>
+    <button class="tab" role="tab" id="tab-box" aria-controls="panel-box" aria-selected="false">Box Shadow</button>
+    <button class="tab" role="tab" id="tab-text" aria-controls="panel-text" aria-selected="false">Text Shadow</button>
+    <button class="tab" role="tab" id="tab-radius" aria-controls="panel-radius" aria-selected="false">Border Radius</button>
+    <button class="tab" role="tab" id="tab-clip" aria-controls="panel-clip" aria-selected="false">Clip-Path</button>
+  </nav>
+
+  <!-- GRADIENT -->
+  <section class="panel active" id="panel-gradient" role="tabpanel" aria-labelledby="tab-gradient">
+    <div class="card">
+      <h2>Preview</h2>
+      <div class="preview"><div class="preview-box" id="grad-preview" style="width:100%;height:100%"></div></div>
+    </div>
+    <div class="card">
+      <h2>Controls</h2>
+      <div class="chips" id="grad-presets"></div>
+      <div class="field">
+        <label for="grad-type">Type</label>
+        <select id="grad-type">
+          <option value="linear">Linear</option>
+          <option value="radial">Radial</option>
+          <option value="conic">Conic</option>
+        </select>
+      </div>
+      <div class="field" id="grad-angle-field">
+        <label for="grad-angle">Angle <span class="val" id="grad-angle-val">90deg</span></label>
+        <input type="range" id="grad-angle" min="0" max="360" value="90" />
+      </div>
+      <div class="field" id="grad-shape-field" hidden>
+        <label for="grad-shape">Shape</label>
+        <select id="grad-shape"><option value="ellipse">Ellipse</option><option value="circle">Circle</option></select>
+      </div>
+      <div class="stop-list" id="grad-stops"></div>
+      <button class="btn" id="grad-add-stop">+ Add color stop</button>
+    </div>
+  </section>
+
+  <!-- BOX SHADOW -->
+  <section class="panel" id="panel-box" role="tabpanel" aria-labelledby="tab-box">
+    <div class="card">
+      <h2>Preview</h2>
+      <div class="preview"><div class="preview-box" id="box-preview"></div></div>
+    </div>
+    <div class="card">
+      <h2>Layers</h2>
+      <div class="chips" id="box-presets"></div>
+      <div class="layer-list" id="box-layers"></div>
+      <button class="btn" id="box-add-layer">+ Add layer</button>
+    </div>
+  </section>
+
+  <!-- TEXT SHADOW -->
+  <section class="panel" id="panel-text" role="tabpanel" aria-labelledby="tab-text">
+    <div class="card">
+      <h2>Preview</h2>
+      <div class="preview"><div class="preview-text" id="text-preview">CSSForge</div></div>
+    </div>
+    <div class="card">
+      <h2>Layers</h2>
+      <div class="chips" id="text-presets"></div>
+      <div class="layer-list" id="text-layers"></div>
+      <button class="btn" id="text-add-layer">+ Add layer</button>
+    </div>
+  </section>
+
+  <!-- BORDER RADIUS -->
+  <section class="panel" id="panel-radius" role="tabpanel" aria-labelledby="tab-radius">
+    <div class="card">
+      <h2>Preview</h2>
+      <div class="preview"><div class="preview-box" id="radius-preview"></div></div>
+    </div>
+    <div class="card">
+      <h2>Controls</h2>
+      <div class="checkbox-field">
+        <input type="checkbox" id="radius-fancy" />
+        <label for="radius-fancy" style="margin:0">Fancy (organic blob) mode</label>
+      </div>
+      <div id="radius-simple">
+        <div class="field">
+          <label for="radius-unit">Unit</label>
+          <select id="radius-unit"><option value="px">px</option><option value="%">%</option></select>
+        </div>
+        <div class="row">
+          <div class="field"><label for="r-tl">Top-left <span class="val" id="r-tl-val">12</span></label><input type="range" id="r-tl" min="0" max="100" value="12" /></div>
+          <div class="field"><label for="r-tr">Top-right <span class="val" id="r-tr-val">12</span></label><input type="range" id="r-tr" min="0" max="100" value="12" /></div>
+        </div>
+        <div class="row">
+          <div class="field"><label for="r-bl">Bottom-left <span class="val" id="r-bl-val">12</span></label><input type="range" id="r-bl" min="0" max="100" value="12" /></div>
+          <div class="field"><label for="r-br">Bottom-right <span class="val" id="r-br-val">12</span></label><input type="range" id="r-br" min="0" max="100" value="12" /></div>
+        </div>
+      </div>
+      <div id="radius-fancy-controls" hidden></div>
+    </div>
+  </section>
+
+  <!-- CLIP PATH -->
+  <section class="panel" id="panel-clip" role="tabpanel" aria-labelledby="tab-clip">
+    <div class="card">
+      <h2>Preview</h2>
+      <div class="preview"><div class="preview-box" id="clip-preview" style="background:linear-gradient(135deg,#8b5cf6,#ec4899)"></div></div>
+    </div>
+    <div class="card">
+      <h2>Shapes</h2>
+      <div class="chips" id="clip-presets"></div>
+      <p style="color:var(--muted);font-size:.85rem">Pick a preset shape. The generated <code>clip-path</code> uses percentages so it scales to any element size.</p>
+    </div>
+  </section>
+
+  <!-- OUTPUT -->
+  <div class="output card">
+    <div class="format-tabs" role="tablist" aria-label="Output format">
+      <button class="format-tab" role="tab" data-fmt="css" aria-selected="true">CSS</button>
+      <button class="format-tab" role="tab" data-fmt="scss" aria-selected="false">SCSS</button>
+      <button class="format-tab" role="tab" data-fmt="tailwind" aria-selected="false">Tailwind</button>
+    </div>
+    <pre class="code" id="output-code" aria-live="polite">/* output */</pre>
+    <div class="copy-row">
+      <button class="btn primary" id="copy-btn">Copy</button>
+      <span class="copied" id="copied-msg" hidden>Copied!</span>
+    </div>
+  </div>
+</main>
+
+<footer>
+  CSSForge — free &amp; open source. Everything runs in your browser; nothing is uploaded.
+  <a href="https://github.com/Dukotah/cssforge">Source on GitHub</a>.
+</footer>
+
+<script type="module">
+import { gradientCss } from './src/gradient.js';
+import { boxShadowCss, textShadowCss } from './src/shadow.js';
+import { simpleRadiusCss, fancyRadiusCss } from './src/radius.js';
+import { presetCss } from './src/clippath.js';
+import { emitAll } from './src/format.js';
+import {
+  GRADIENT_PRESETS, BOX_SHADOW_PRESETS, TEXT_SHADOW_PRESETS, CLIP_PRESETS,
+} from './data/examples.js';
+
+const $ = (id) => document.getElementById(id);
+
+// ---- shared output state ----
+let current = { property: 'background', value: '' };
+let format = 'css';
+
+function setOutput(property, value) {
+  current = { property, value };
+  const out = emitAll(property, value, '.my-element');
+  $('output-code').textContent = out[format];
+}
+
+// ---- tab switching ----
+const tabs = [...document.querySelectorAll('.tab')];
+tabs.forEach((tab) => {
+  tab.addEventListener('click', () => {
+    tabs.forEach((t) => {
+      const active = t === tab;
+      t.setAttribute('aria-selected', String(active));
+      $(t.getAttribute('aria-controls')).classList.toggle('active', active);
+    });
+    renderers[tab.id]();
+  });
+});
+
+// format tabs
+document.querySelectorAll('.format-tab').forEach((ft) => {
+  ft.addEventListener('click', () => {
+    document.querySelectorAll('.format-tab').forEach((f) =>
+      f.setAttribute('aria-selected', String(f === ft)));
+    format = ft.dataset.fmt;
+    setOutput(current.property, current.value);
+  });
+});
+
+// copy
+$('copy-btn').addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText($('output-code').textContent);
+    const msg = $('copied-msg');
+    msg.hidden = false;
+    setTimeout(() => { msg.hidden = true; }, 1400);
+  } catch { /* clipboard blocked */ }
+});
+
+// ================= GRADIENT =================
+let gState = structuredClone(GRADIENT_PRESETS[2]);
+
+function renderGradientPresets() {
+  const box = $('grad-presets'); box.innerHTML = '';
+  GRADIENT_PRESETS.forEach((p) => {
+    const c = document.createElement('button');
+    c.className = 'chip'; c.textContent = p.name;
+    c.addEventListener('click', () => {
+      gState = structuredClone(p);
+      $('grad-type').value = gState.type;
+      $('grad-angle').value = gState.angle ?? 90;
+      buildGradientStops(); syncGradientTypeUI(); renderGradient();
+    });
+    box.appendChild(c);
+  });
+}
+
+function buildGradientStops() {
+  const list = $('grad-stops'); list.innerHTML = '';
+  gState.stops.forEach((stop, i) => {
+    const el = document.createElement('div'); el.className = 'stop';
+    el.innerHTML = `
+      <div class="stop-head"><span>Stop ${i + 1}</span>
+        <button class="icon-btn" title="Remove" data-rm="${i}">&times;</button></div>
+      <input type="color" value="${stop.hex}" data-color="${i}" aria-label="Stop ${i + 1} color" />
+      <div class="field" style="margin:.5rem 0 0">
+        <label>Position <span class="val">${Math.round(stop.pos ?? 0)}%</span></label>
+        <input type="range" min="0" max="100" value="${stop.pos ?? 0}" data-pos="${i}" aria-label="Stop ${i + 1} position" />
+      </div>`;
+    list.appendChild(el);
+  });
+  list.querySelectorAll('[data-color]').forEach((inp) =>
+    inp.addEventListener('input', (e) => { gState.stops[+e.target.dataset.color].hex = e.target.value; renderGradient(); }));
+  list.querySelectorAll('[data-pos]').forEach((inp) =>
+    inp.addEventListener('input', (e) => {
+      gState.stops[+e.target.dataset.pos].pos = +e.target.value;
+      e.target.previousElementSibling.querySelector('.val').textContent = e.target.value + '%';
+      renderGradient();
+    }));
+  list.querySelectorAll('[data-rm]').forEach((btn) =>
+    btn.addEventListener('click', (e) => {
+      if (gState.stops.length <= 2) return;
+      gState.stops.splice(+e.target.dataset.rm, 1);
+      buildGradientStops(); renderGradient();
+    }));
+}
+
+function syncGradientTypeUI() {
+  const type = $('grad-type').value;
+  $('grad-angle-field').hidden = type !== 'linear';
+  $('grad-shape-field').hidden = type !== 'radial';
+}
+
+function renderGradient() {
+  gState.type = $('grad-type').value;
+  gState.angle = +$('grad-angle').value;
+  gState.shape = $('grad-shape').value;
+  gState.position = gState.position || 'center';
+  $('grad-angle-val').textContent = gState.angle + 'deg';
+  const css = gradientCss(gState);
+  $('grad-preview').style.background = css;
+  setOutput('background', css);
+}
+
+$('grad-type').addEventListener('change', () => { syncGradientTypeUI(); renderGradient(); });
+$('grad-angle').addEventListener('input', renderGradient);
+$('grad-shape').addEventListener('change', renderGradient);
+$('grad-add-stop').addEventListener('click', () => {
+  gState.stops.push({ hex: '#ffffff', pos: 50 });
+  buildGradientStops(); renderGradient();
+});
+
+// ================= BOX SHADOW =================
+let boxState = structuredClone(BOX_SHADOW_PRESETS[1].layers);
+
+function renderBoxPresets() {
+  const box = $('box-presets'); box.innerHTML = '';
+  BOX_SHADOW_PRESETS.forEach((p) => {
+    const c = document.createElement('button');
+    c.className = 'chip'; c.textContent = p.name;
+    c.addEventListener('click', () => { boxState = structuredClone(p.layers); buildBoxLayers(); renderBox(); });
+    box.appendChild(c);
+  });
+}
+
+function shadowLayerControls(l, i, opts) {
+  const spread = opts.spread ? `
+    <div class="field"><label>Spread <span class="val">${l.spread}px</span></label>
+      <input type="range" min="-50" max="50" value="${l.spread}" data-f="spread" data-i="${i}"></div>` : '';
+  const inset = opts.inset ? `
+    <div class="checkbox-field"><input type="checkbox" ${l.inset ? 'checked' : ''} data-f="inset" data-i="${i}" id="inset-${i}">
+      <label for="inset-${i}" style="margin:0">Inset</label></div>` : '';
+  return `
+    <div class="layer-head"><span>Layer ${i + 1}</span>
+      <button class="icon-btn" data-rml="${i}" title="Remove">&times;</button></div>
+    <div class="row">
+      <div class="field"><label>X <span class="val">${l.x}px</span></label><input type="range" min="-50" max="50" value="${l.x}" data-f="x" data-i="${i}"></div>
+      <div class="field"><label>Y <span class="val">${l.y}px</span></label><input type="range" min="-50" max="50" value="${l.y}" data-f="y" data-i="${i}"></div>
+    </div>
+    <div class="field"><label>Blur <span class="val">${l.blur}px</span></label><input type="range" min="0" max="100" value="${l.blur}" data-f="blur" data-i="${i}"></div>
+    ${spread}
+    <input type="color" value="${l.color.hex}" data-f="color" data-i="${i}" aria-label="Layer ${i + 1} color">
+    <div class="field" style="margin:.5rem 0 0"><label>Opacity <span class="val">${l.color.alpha}</span></label>
+      <input type="range" min="0" max="1" step="0.05" value="${l.color.alpha}" data-f="alpha" data-i="${i}"></div>
+    ${inset}`;
+}
+
+function wireLayerControls(list, state, rerender) {
+  list.querySelectorAll('input[data-f]').forEach((inp) => {
+    const evt = inp.type === 'checkbox' ? 'change' : 'input';
+    inp.addEventListener(evt, (e) => {
+      const i = +e.target.dataset.i, f = e.target.dataset.f, l = state[i];
+      if (f === 'color') l.color.hex = e.target.value;
+      else if (f === 'alpha') l.color.alpha = +e.target.value;
+      else if (f === 'inset') l.inset = e.target.checked;
+      else l[f] = +e.target.value;
+      rerender(true);
+    });
+  });
+  list.querySelectorAll('[data-rml]').forEach((btn) =>
+    btn.addEventListener('click', (e) => {
+      if (state.length <= 1) return;
+      state.splice(+e.target.dataset.rml, 1); rerender();
+    }));
+}
+
+function buildBoxLayers() {
+  const list = $('box-layers'); list.innerHTML = '';
+  boxState.forEach((l, i) => {
+    const el = document.createElement('div'); el.className = 'layer';
+    el.innerHTML = shadowLayerControls(
+      { spread: 0, inset: false, ...l, color: { hex: '#000000', alpha: 1, ...l.color } },
+      i, { spread: true, inset: true });
+    list.appendChild(el);
+  });
+  wireLayerControls(list, boxState, (light) => { renderBox(); if (!light) buildBoxLayers(); });
+}
+
+function renderBox() {
+  const css = boxShadowCss(boxState);
+  $('box-preview').style.boxShadow = css;
+  setOutput('box-shadow', css);
+}
+
+$('box-add-layer').addEventListener('click', () => {
+  boxState.push({ x: 0, y: 4, blur: 12, spread: 0, color: { hex: '#000000', alpha: 0.3 } });
+  buildBoxLayers(); renderBox();
+});
+
+// ================= TEXT SHADOW =================
+let textState = structuredClone(TEXT_SHADOW_PRESETS[1].layers);
+
+function renderTextPresets() {
+  const box = $('text-presets'); box.innerHTML = '';
+  TEXT_SHADOW_PRESETS.forEach((p) => {
+    const c = document.createElement('button');
+    c.className = 'chip'; c.textContent = p.name;
+    c.addEventListener('click', () => { textState = structuredClone(p.layers); buildTextLayers(); renderText(); });
+    box.appendChild(c);
+  });
+}
+
+function buildTextLayers() {
+  const list = $('text-layers'); list.innerHTML = '';
+  textState.forEach((l, i) => {
+    const el = document.createElement('div'); el.className = 'layer';
+    el.innerHTML = shadowLayerControls(
+      { ...l, color: { hex: '#000000', alpha: 1, ...l.color } },
+      i, { spread: false, inset: false });
+    list.appendChild(el);
+  });
+  wireLayerControls(list, textState, (light) => { renderText(); if (!light) buildTextLayers(); });
+}
+
+function renderText() {
+  const css = textShadowCss(textState);
+  $('text-preview').style.textShadow = css;
+  setOutput('text-shadow', css);
+}
+
+$('text-add-layer').addEventListener('click', () => {
+  textState.push({ x: 2, y: 2, blur: 4, color: { hex: '#000000', alpha: 0.5 } });
+  buildTextLayers(); renderText();
+});
+
+// ================= BORDER RADIUS =================
+const rIds = ['tl', 'tr', 'br', 'bl'];
+
+function renderRadius() {
+  const fancy = $('radius-fancy').checked;
+  $('radius-simple').hidden = fancy;
+  $('radius-fancy-controls').hidden = !fancy;
+  let css;
+  if (fancy) {
+    css = fancyRadiusCss(fancyState);
+  } else {
+    const vals = {};
+    rIds.forEach((k) => { vals[k] = +$('r-' + k).value; $('r-' + k + '-val').textContent = $('r-' + k).value; });
+    vals.unit = $('radius-unit').value;
+    css = simpleRadiusCss(vals);
+  }
+  $('radius-preview').style.borderRadius = css;
+  setOutput('border-radius', css);
+}
+
+let fancyState = { htl: 30, htr: 70, hbr: 70, hbl: 30, vtl: 30, vtr: 70, vbr: 70, vbl: 30 };
+function buildFancyControls() {
+  const box = $('radius-fancy-controls'); box.innerHTML = '';
+  const keys = [['htl', 'H top-left'], ['htr', 'H top-right'], ['hbr', 'H bottom-right'], ['hbl', 'H bottom-left'],
+                ['vtl', 'V top-left'], ['vtr', 'V top-right'], ['vbr', 'V bottom-right'], ['vbl', 'V bottom-left']];
+  keys.forEach(([k, label]) => {
+    const f = document.createElement('div'); f.className = 'field';
+    f.innerHTML = `<label>${label} <span class="val" id="f-${k}-val">${fancyState[k]}%</span></label>
+      <input type="range" min="0" max="100" value="${fancyState[k]}" data-fk="${k}">`;
+    box.appendChild(f);
+  });
+  box.querySelectorAll('[data-fk]').forEach((inp) =>
+    inp.addEventListener('input', (e) => {
+      fancyState[e.target.dataset.fk] = +e.target.value;
+      $('f-' + e.target.dataset.fk + '-val').textContent = e.target.value + '%';
+      renderRadius();
+    }));
+}
+
+rIds.forEach((k) => $('r-' + k).addEventListener('input', renderRadius));
+$('radius-unit').addEventListener('change', renderRadius);
+$('radius-fancy').addEventListener('change', renderRadius);
+
+// ================= CLIP PATH =================
+let clipName = 'hexagon';
+function renderClipPresets() {
+  const box = $('clip-presets'); box.innerHTML = '';
+  CLIP_PRESETS.forEach((name) => {
+    const c = document.createElement('button');
+    c.className = 'chip'; c.textContent = name;
+    c.addEventListener('click', () => { clipName = name; renderClip(); });
+    box.appendChild(c);
+  });
+}
+function renderClip() {
+  const css = presetCss(clipName);
+  $('clip-preview').style.clipPath = css;
+  setOutput('clip-path', css);
+}
+
+// ---- per-tab initial render dispatch ----
+const renderers = {
+  'tab-gradient': renderGradient,
+  'tab-box': renderBox,
+  'tab-text': renderText,
+  'tab-radius': renderRadius,
+  'tab-clip': renderClip,
+};
+
+// ---- init ----
+renderGradientPresets(); buildGradientStops(); syncGradientTypeUI(); renderGradient();
+renderBoxPresets(); buildBoxLayers();
+renderTextPresets(); buildTextLayers();
+buildFancyControls();
+renderClipPresets();
+</script>
+</body>
+</html>
