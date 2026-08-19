@@ -29,7 +29,7 @@ export const PRESETS = {
 
 /** Clean an array of points into [{x,y}] with x,y clamped 0..100. */
 export function normalizePoints(points) {
-  return (points || []).map((pt) => {
+  return (Array.isArray(points) ? points : []).map((pt) => {
     const [x, y] = Array.isArray(pt) ? pt : [pt.x, pt.y];
     return { x: clamp(Number(x) || 0, 0, 100), y: clamp(Number(y) || 0, 0, 100) };
   });
@@ -43,10 +43,15 @@ export function polygonCss(points) {
   return `polygon(${inner})`;
 }
 
-/** Preset name -> `polygon(...)` value. Unknown name -> 'none'. */
+/** Preset name -> `polygon(...)` value. Unknown name -> 'none'.
+ * Uses hasOwnProperty so names like '__proto__'/'constructor' can't reach
+ * inherited Object members and crash normalizePoints. */
 export function presetCss(name) {
+  if (typeof name !== 'string' || !Object.prototype.hasOwnProperty.call(PRESETS, name)) {
+    return 'none';
+  }
   const pts = PRESETS[name];
-  if (!pts) return 'none';
+  if (!Array.isArray(pts)) return 'none';
   return polygonCss(pts);
 }
 

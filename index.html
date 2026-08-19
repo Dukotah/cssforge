@@ -47,6 +47,20 @@
         <label for="grad-shape">Shape</label>
         <select id="grad-shape"><option value="ellipse">Ellipse</option><option value="circle">Circle</option></select>
       </div>
+      <div class="field" id="grad-position-field" hidden>
+        <label for="grad-position">Position</label>
+        <select id="grad-position">
+          <option value="center">Center</option>
+          <option value="top left">Top left</option>
+          <option value="top">Top</option>
+          <option value="top right">Top right</option>
+          <option value="left">Left</option>
+          <option value="right">Right</option>
+          <option value="bottom left">Bottom left</option>
+          <option value="bottom">Bottom</option>
+          <option value="bottom right">Bottom right</option>
+        </select>
+      </div>
       <div class="stop-list" id="grad-stops"></div>
       <button class="btn" id="grad-add-stop">+ Add color stop</button>
     </div>
@@ -210,6 +224,8 @@ function renderGradientPresets() {
       gState = structuredClone(p);
       $('grad-type').value = gState.type;
       $('grad-angle').value = gState.angle ?? 90;
+      $('grad-position').value = gState.position ?? 'center';
+      if (gState.shape) $('grad-shape').value = gState.shape;
       buildGradientStops(); syncGradientTypeUI(); renderGradient();
     });
     box.appendChild(c);
@@ -250,13 +266,14 @@ function syncGradientTypeUI() {
   const type = $('grad-type').value;
   $('grad-angle-field').hidden = type !== 'linear';
   $('grad-shape-field').hidden = type !== 'radial';
+  $('grad-position-field').hidden = type === 'linear';
 }
 
 function renderGradient() {
   gState.type = $('grad-type').value;
   gState.angle = +$('grad-angle').value;
   gState.shape = $('grad-shape').value;
-  gState.position = gState.position || 'center';
+  gState.position = $('grad-position').value || 'center';
   $('grad-angle-val').textContent = gState.angle + 'deg';
   const css = gradientCss(gState);
   $('grad-preview').style.background = css;
@@ -266,6 +283,7 @@ function renderGradient() {
 $('grad-type').addEventListener('change', () => { syncGradientTypeUI(); renderGradient(); });
 $('grad-angle').addEventListener('input', renderGradient);
 $('grad-shape').addEventListener('change', renderGradient);
+$('grad-position').addEventListener('change', renderGradient);
 $('grad-add-stop').addEventListener('click', () => {
   gState.stops.push({ hex: '#ffffff', pos: 50 });
   buildGradientStops(); renderGradient();
