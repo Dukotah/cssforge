@@ -5,12 +5,24 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>CSSForge — Visual CSS Gradient, Shadow, Radius & Clip-Path Generator</title>
 <meta name="description" content="Generate CSS gradients, box shadows, text shadows, border-radius and clip-path visually. Tweak sliders and copy production-ready CSS, SCSS or Tailwind instantly. No signup." />
+<link rel="canonical" href="https://dukotah.github.io/cssforge/" />
+<script>
+  // Apply saved theme before first paint to avoid a flash.
+  try {
+    var t = localStorage.getItem('cssforge:theme');
+    if (t === 'light') document.documentElement.setAttribute('data-theme', 'light');
+  } catch (e) {}
+</script>
 <link rel="stylesheet" href="styles/main.css" />
 </head>
 <body>
 <header>
-  <h1>CSSForge</h1>
+  <div class="topbar">
+    <button class="btn" id="theme-toggle" aria-label="Toggle light / dark theme">🌙 Theme</button>
+  </div>
+  <h1 id="page-h1">CSSForge</h1>
   <p>Generate gradients, box shadows, text shadows, border-radius and clip-path visually. Tweak the sliders, copy production-ready CSS, SCSS or Tailwind instantly. No signup.</p>
+  <p class="lede" id="page-lede"></p>
 </header>
 
 <main>
@@ -30,6 +42,9 @@
     </div>
     <div class="card">
       <h2>Controls</h2>
+      <div class="mini-actions">
+        <button class="btn" id="grad-random" title="Surprise me">🎲 Random</button>
+      </div>
       <div class="chips" id="grad-presets"></div>
       <div class="field">
         <label for="grad-type">Type</label>
@@ -40,12 +55,26 @@
         </select>
       </div>
       <div class="field" id="grad-angle-field">
-        <label for="grad-angle">Angle <span class="val" id="grad-angle-val">90deg</span></label>
+        <label id="grad-angle-label" for="grad-angle">Angle <span class="val" id="grad-angle-val">90deg</span></label>
         <input type="range" id="grad-angle" min="0" max="360" value="90" />
+      </div>
+      <div class="field" id="grad-from-field" hidden>
+        <label for="grad-from">From angle <span class="val" id="grad-from-val">0deg</span></label>
+        <input type="range" id="grad-from" min="0" max="360" value="0" />
       </div>
       <div class="field" id="grad-shape-field" hidden>
         <label for="grad-shape">Shape</label>
         <select id="grad-shape"><option value="ellipse">Ellipse</option><option value="circle">Circle</option></select>
+      </div>
+      <div class="field" id="grad-size-field" hidden>
+        <label for="grad-size">Size / extent</label>
+        <select id="grad-size">
+          <option value="">Default</option>
+          <option value="closest-side">Closest side</option>
+          <option value="closest-corner">Closest corner</option>
+          <option value="farthest-side">Farthest side</option>
+          <option value="farthest-corner">Farthest corner</option>
+        </select>
       </div>
       <div class="field" id="grad-position-field" hidden>
         <label for="grad-position">Position</label>
@@ -61,8 +90,20 @@
           <option value="bottom right">Bottom right</option>
         </select>
       </div>
+      <div class="stop-bar" id="grad-stop-bar" title="Click to add a stop here"></div>
+      <p class="stop-bar-hint">Click the bar above to add a color stop at that position.</p>
       <div class="stop-list" id="grad-stops"></div>
       <button class="btn" id="grad-add-stop">+ Add color stop</button>
+      <div class="import" style="margin-top:1rem">
+        <details>
+          <summary style="cursor:pointer;color:var(--muted);font-size:.85rem">Paste existing CSS to edit</summary>
+          <textarea id="grad-import" placeholder="linear-gradient(90deg, #8b5cf6 0%, #ec4899 100%)"></textarea>
+          <div class="import-row">
+            <button class="btn" id="grad-import-btn">Import</button>
+            <span class="import-msg" id="grad-import-msg"></span>
+          </div>
+        </details>
+      </div>
     </div>
   </section>
 
@@ -77,6 +118,18 @@
       <div class="chips" id="box-presets"></div>
       <div class="layer-list" id="box-layers"></div>
       <button class="btn" id="box-add-layer">+ Add layer</button>
+      <div class="import" style="margin-top:1rem">
+        <details>
+          <summary style="cursor:pointer;color:var(--muted);font-size:.85rem">Paste existing CSS to edit</summary>
+          <textarea id="box-import" placeholder="0 8px 24px -4px rgba(0,0,0,.25)"></textarea>
+          <div class="import-row">
+            <button class="btn" id="box-import-btn">Import</button>
+            <span class="import-msg" id="box-import-msg"></span>
+          </div>
+        </details>
+      </div>
+      <h2 style="margin-top:1.4rem">Inspiration gallery</h2>
+      <div class="gallery" id="box-gallery"></div>
     </div>
   </section>
 
@@ -91,6 +144,16 @@
       <div class="chips" id="text-presets"></div>
       <div class="layer-list" id="text-layers"></div>
       <button class="btn" id="text-add-layer">+ Add layer</button>
+      <div class="import" style="margin-top:1rem">
+        <details>
+          <summary style="cursor:pointer;color:var(--muted);font-size:.85rem">Paste existing CSS to edit</summary>
+          <textarea id="text-import" placeholder="2px 2px 4px rgba(0,0,0,.5)"></textarea>
+          <div class="import-row">
+            <button class="btn" id="text-import-btn">Import</button>
+            <span class="import-msg" id="text-import-msg"></span>
+          </div>
+        </details>
+      </div>
     </div>
   </section>
 
@@ -121,19 +184,66 @@
         </div>
       </div>
       <div id="radius-fancy-controls" hidden></div>
+      <div class="import" style="margin-top:1rem">
+        <details>
+          <summary style="cursor:pointer;color:var(--muted);font-size:.85rem">Paste existing CSS to edit</summary>
+          <textarea id="radius-import" placeholder="12px  or  30% 70% 70% 30% / 30% 70% 70% 30%"></textarea>
+          <div class="import-row">
+            <button class="btn" id="radius-import-btn">Import</button>
+            <span class="import-msg" id="radius-import-msg"></span>
+          </div>
+        </details>
+      </div>
     </div>
   </section>
 
   <!-- CLIP PATH -->
   <section class="panel" id="panel-clip" role="tabpanel" aria-labelledby="tab-clip">
     <div class="card">
-      <h2>Preview</h2>
-      <div class="preview"><div class="preview-box" id="clip-preview" style="background:linear-gradient(135deg,#8b5cf6,#ec4899)"></div></div>
+      <h2>Preview &amp; editor</h2>
+      <div class="preview">
+        <div class="clip-stage" id="clip-stage">
+          <div class="clip-shape" id="clip-shape"></div>
+          <div class="clip-handles" id="clip-handles"></div>
+        </div>
+      </div>
+      <p class="clip-hint" id="clip-hint">Drag the handles to move points. Click an edge to add a point; click a handle then press Delete (or the × button below) to remove it.</p>
     </div>
     <div class="card">
-      <h2>Shapes</h2>
-      <div class="chips" id="clip-presets"></div>
-      <p style="color:var(--muted);font-size:.85rem">Pick a preset shape. The generated <code>clip-path</code> uses percentages so it scales to any element size.</p>
+      <h2>Mode</h2>
+      <div class="field">
+        <label for="clip-mode">Shape type</label>
+        <select id="clip-mode">
+          <option value="polygon">Polygon (draggable vertices)</option>
+          <option value="circle">Circle</option>
+          <option value="ellipse">Ellipse</option>
+          <option value="inset">Inset (rounded rect)</option>
+        </select>
+      </div>
+
+      <div id="clip-polygon-controls">
+        <h2 style="margin-top:1rem">Presets</h2>
+        <div class="chips" id="clip-presets"></div>
+        <div class="mini-actions">
+          <button class="btn" id="clip-remove-vertex" disabled>× Remove selected point</button>
+        </div>
+      </div>
+
+      <div id="clip-circle-controls" hidden></div>
+      <div id="clip-ellipse-controls" hidden></div>
+      <div id="clip-inset-controls" hidden></div>
+
+      <div class="import" style="margin-top:1rem">
+        <details>
+          <summary style="cursor:pointer;color:var(--muted);font-size:.85rem">Paste existing CSS to edit</summary>
+          <textarea id="clip-import" placeholder="polygon(50% 0, 0 100%, 100% 100%)"></textarea>
+          <div class="import-row">
+            <button class="btn" id="clip-import-btn">Import</button>
+            <span class="import-msg" id="clip-import-msg"></span>
+          </div>
+        </details>
+      </div>
+      <p style="color:var(--muted);font-size:.85rem;margin-top:1rem">All output uses percentages so the <code>clip-path</code> scales to any element size.</p>
     </div>
   </section>
 
@@ -147,6 +257,7 @@
     <pre class="code" id="output-code" aria-live="polite">/* output */</pre>
     <div class="copy-row">
       <button class="btn primary" id="copy-btn">Copy</button>
+      <button class="btn" id="copy-link-btn" title="Copy a shareable permalink to this exact result">🔗 Copy link</button>
       <span class="copied" id="copied-msg" hidden>Copied!</span>
     </div>
   </div>
@@ -161,56 +272,33 @@
 import { gradientCss } from './src/gradient.js';
 import { boxShadowCss, textShadowCss } from './src/shadow.js';
 import { simpleRadiusCss, fancyRadiusCss } from './src/radius.js';
-import { presetCss } from './src/clippath.js';
+import { PRESETS, presetCss, clipStateCss } from './src/clippath.js';
 import { emitAll } from './src/format.js';
 import {
+  parseGradient, parseBoxShadow, parseTextShadow, parseRadius, parseClip,
+} from './src/parse.js';
+import { encodeState, stateFromToken } from './src/serialize.js';
+import { propertyByTab, propertyByRoute } from './src/seo.js';
+import {
   GRADIENT_PRESETS, BOX_SHADOW_PRESETS, TEXT_SHADOW_PRESETS, CLIP_PRESETS,
+  BOX_SHADOW_GALLERY, randomGradient,
 } from './data/examples.js';
 
 const $ = (id) => document.getElementById(id);
+const LS_KEY = 'cssforge:session';
 
 // ---- shared output state ----
 let current = { property: 'background', value: '' };
 let format = 'css';
+let activeTab = 'gradient';
+let restoring = false; // suppress persistence while we load a saved session
 
 function setOutput(property, value) {
   current = { property, value };
   const out = emitAll(property, value, '.my-element');
   $('output-code').textContent = out[format];
+  persist();
 }
-
-// ---- tab switching ----
-const tabs = [...document.querySelectorAll('.tab')];
-tabs.forEach((tab) => {
-  tab.addEventListener('click', () => {
-    tabs.forEach((t) => {
-      const active = t === tab;
-      t.setAttribute('aria-selected', String(active));
-      $(t.getAttribute('aria-controls')).classList.toggle('active', active);
-    });
-    renderers[tab.id]();
-  });
-});
-
-// format tabs
-document.querySelectorAll('.format-tab').forEach((ft) => {
-  ft.addEventListener('click', () => {
-    document.querySelectorAll('.format-tab').forEach((f) =>
-      f.setAttribute('aria-selected', String(f === ft)));
-    format = ft.dataset.fmt;
-    setOutput(current.property, current.value);
-  });
-});
-
-// copy
-$('copy-btn').addEventListener('click', async () => {
-  try {
-    await navigator.clipboard.writeText($('output-code').textContent);
-    const msg = $('copied-msg');
-    msg.hidden = false;
-    setTimeout(() => { msg.hidden = true; }, 1400);
-  } catch { /* clipboard blocked */ }
-});
 
 // ================= GRADIENT =================
 let gState = structuredClone(GRADIENT_PRESETS[2]);
@@ -220,21 +308,27 @@ function renderGradientPresets() {
   GRADIENT_PRESETS.forEach((p) => {
     const c = document.createElement('button');
     c.className = 'chip'; c.textContent = p.name;
-    c.addEventListener('click', () => {
-      gState = structuredClone(p);
-      $('grad-type').value = gState.type;
-      $('grad-angle').value = gState.angle ?? 90;
-      $('grad-position').value = gState.position ?? 'center';
-      if (gState.shape) $('grad-shape').value = gState.shape;
-      buildGradientStops(); syncGradientTypeUI(); renderGradient();
-    });
+    c.addEventListener('click', () => { loadGradient(p); });
     box.appendChild(c);
   });
+}
+
+function loadGradient(p) {
+  gState = structuredClone(p);
+  gState.stops = gState.stops.map((s) => ({ hex: s.hex, alpha: s.alpha ?? 1, pos: s.pos ?? 0 }));
+  $('grad-type').value = gState.type || 'linear';
+  $('grad-angle').value = gState.angle ?? 90;
+  $('grad-from').value = gState.fromAngle ?? 0;
+  $('grad-position').value = gState.position ?? 'center';
+  $('grad-shape').value = gState.shape ?? 'ellipse';
+  $('grad-size').value = gState.size ?? '';
+  buildGradientStops(); syncGradientTypeUI(); renderGradient();
 }
 
 function buildGradientStops() {
   const list = $('grad-stops'); list.innerHTML = '';
   gState.stops.forEach((stop, i) => {
+    const alpha = stop.alpha ?? 1;
     const el = document.createElement('div'); el.className = 'stop';
     el.innerHTML = `
       <div class="stop-head"><span>Stop ${i + 1}</span>
@@ -243,6 +337,10 @@ function buildGradientStops() {
       <div class="field" style="margin:.5rem 0 0">
         <label>Position <span class="val">${Math.round(stop.pos ?? 0)}%</span></label>
         <input type="range" min="0" max="100" value="${stop.pos ?? 0}" data-pos="${i}" aria-label="Stop ${i + 1} position" />
+      </div>
+      <div class="field" style="margin:.5rem 0 0">
+        <label>Opacity <span class="val">${alpha}</span></label>
+        <input type="range" min="0" max="1" step="0.05" value="${alpha}" data-alpha="${i}" aria-label="Stop ${i + 1} opacity" />
       </div>`;
     list.appendChild(el);
   });
@@ -252,29 +350,80 @@ function buildGradientStops() {
     inp.addEventListener('input', (e) => {
       gState.stops[+e.target.dataset.pos].pos = +e.target.value;
       e.target.previousElementSibling.querySelector('.val').textContent = e.target.value + '%';
+      renderStopBar(); renderGradient();
+    }));
+  list.querySelectorAll('[data-alpha]').forEach((inp) =>
+    inp.addEventListener('input', (e) => {
+      gState.stops[+e.target.dataset.alpha].alpha = +e.target.value;
+      e.target.previousElementSibling.querySelector('.val').textContent = e.target.value;
       renderGradient();
     }));
   list.querySelectorAll('[data-rm]').forEach((btn) =>
     btn.addEventListener('click', (e) => {
       if (gState.stops.length <= 2) return;
       gState.stops.splice(+e.target.dataset.rm, 1);
-      buildGradientStops(); renderGradient();
+      buildGradientStops(); renderStopBar(); renderGradient();
     }));
+  renderStopBar();
 }
+
+// Draggable stop bar with click-to-add-at-position.
+function renderStopBar() {
+  const bar = $('grad-stop-bar');
+  const stops = gState.stops.map((s) => `${s.hex} ${Math.round(s.pos ?? 0)}%`).join(', ');
+  bar.style.background = `linear-gradient(90deg, ${stops})`;
+  bar.querySelectorAll('.stop-marker').forEach((m) => m.remove());
+  gState.stops.forEach((s, i) => {
+    const m = document.createElement('div');
+    m.className = 'stop-marker'; m.style.left = (s.pos ?? 0) + '%';
+    m.title = `Stop ${i + 1} — drag to move`;
+    m.addEventListener('pointerdown', (ev) => startStopDrag(ev, i));
+    bar.appendChild(m);
+  });
+}
+
+function startStopDrag(ev, i) {
+  ev.preventDefault(); ev.stopPropagation();
+  const bar = $('grad-stop-bar');
+  const move = (e) => {
+    const rect = bar.getBoundingClientRect();
+    const pct = Math.max(0, Math.min(100, ((e.clientX - rect.left) / rect.width) * 100));
+    gState.stops[i].pos = Math.round(pct);
+    buildGradientStops(); renderGradient();
+  };
+  const up = () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); };
+  window.addEventListener('pointermove', move);
+  window.addEventListener('pointerup', up);
+}
+
+$('grad-stop-bar').addEventListener('click', (e) => {
+  if (e.target.classList.contains('stop-marker')) return; // drag, not add
+  const rect = e.currentTarget.getBoundingClientRect();
+  const pct = Math.max(0, Math.min(100, ((e.clientX - rect.left) / rect.width) * 100));
+  // interpolate a starting color from the nearest stop
+  const near = [...gState.stops].sort((a, b) => Math.abs((a.pos ?? 0) - pct) - Math.abs((b.pos ?? 0) - pct))[0];
+  gState.stops.push({ hex: near ? near.hex : '#ffffff', alpha: 1, pos: Math.round(pct) });
+  buildGradientStops(); renderGradient();
+});
 
 function syncGradientTypeUI() {
   const type = $('grad-type').value;
   $('grad-angle-field').hidden = type !== 'linear';
+  $('grad-from-field').hidden = type !== 'conic';
   $('grad-shape-field').hidden = type !== 'radial';
+  $('grad-size-field').hidden = type !== 'radial';
   $('grad-position-field').hidden = type === 'linear';
 }
 
 function renderGradient() {
   gState.type = $('grad-type').value;
   gState.angle = +$('grad-angle').value;
+  gState.fromAngle = +$('grad-from').value;
   gState.shape = $('grad-shape').value;
+  gState.size = $('grad-size').value;
   gState.position = $('grad-position').value || 'center';
   $('grad-angle-val').textContent = gState.angle + 'deg';
+  $('grad-from-val').textContent = gState.fromAngle + 'deg';
   const css = gradientCss(gState);
   $('grad-preview').style.background = css;
   setOutput('background', css);
@@ -282,11 +431,21 @@ function renderGradient() {
 
 $('grad-type').addEventListener('change', () => { syncGradientTypeUI(); renderGradient(); });
 $('grad-angle').addEventListener('input', renderGradient);
+$('grad-from').addEventListener('input', renderGradient);
 $('grad-shape').addEventListener('change', renderGradient);
+$('grad-size').addEventListener('change', renderGradient);
 $('grad-position').addEventListener('change', renderGradient);
 $('grad-add-stop').addEventListener('click', () => {
-  gState.stops.push({ hex: '#ffffff', pos: 50 });
+  gState.stops.push({ hex: '#ffffff', alpha: 1, pos: 50 });
   buildGradientStops(); renderGradient();
+});
+$('grad-random').addEventListener('click', () => { loadGradient(randomGradient()); });
+
+wireImport('grad-import', (raw) => {
+  const parsed = parseGradient(raw);
+  if (!parsed) return false;
+  loadGradient({ ...parsed, name: 'Imported' });
+  return true;
 });
 
 // ================= BOX SHADOW =================
@@ -299,6 +458,22 @@ function renderBoxPresets() {
     c.className = 'chip'; c.textContent = p.name;
     c.addEventListener('click', () => { boxState = structuredClone(p.layers); buildBoxLayers(); renderBox(); });
     box.appendChild(c);
+  });
+}
+
+function renderBoxGallery() {
+  const box = $('box-gallery'); if (!box) return; box.innerHTML = '';
+  BOX_SHADOW_GALLERY.forEach((p) => {
+    const item = document.createElement('button');
+    item.className = 'gallery-item';
+    const swatch = document.createElement('div');
+    swatch.className = 'gallery-swatch';
+    swatch.style.boxShadow = boxShadowCss(p.layers);
+    const label = document.createElement('span'); label.textContent = p.name;
+    item.appendChild(swatch); item.appendChild(label);
+    item.title = 'Load this shadow into the editor';
+    item.addEventListener('click', () => { boxState = structuredClone(p.layers); buildBoxLayers(); renderBox(); });
+    box.appendChild(item);
   });
 }
 
@@ -366,6 +541,13 @@ $('box-add-layer').addEventListener('click', () => {
   buildBoxLayers(); renderBox();
 });
 
+wireImport('box-import', (raw) => {
+  const layers = parseBoxShadow(raw);
+  if (!layers) return false;
+  boxState = layers; buildBoxLayers(); renderBox();
+  return true;
+});
+
 // ================= TEXT SHADOW =================
 let textState = structuredClone(TEXT_SHADOW_PRESETS[1].layers);
 
@@ -402,8 +584,16 @@ $('text-add-layer').addEventListener('click', () => {
   buildTextLayers(); renderText();
 });
 
+wireImport('text-import', (raw) => {
+  const layers = parseTextShadow(raw);
+  if (!layers) return false;
+  textState = layers; buildTextLayers(); renderText();
+  return true;
+});
+
 // ================= BORDER RADIUS =================
 const rIds = ['tl', 'tr', 'br', 'bl'];
+let fancyState = { htl: 30, htr: 70, hbr: 70, hbl: 30, vtl: 30, vtr: 70, vbr: 70, vbl: 30 };
 
 function renderRadius() {
   const fancy = $('radius-fancy').checked;
@@ -422,7 +612,6 @@ function renderRadius() {
   setOutput('border-radius', css);
 }
 
-let fancyState = { htl: 30, htr: 70, hbr: 70, hbl: 30, vtl: 30, vtr: 70, vbr: 70, vbl: 30 };
 function buildFancyControls() {
   const box = $('radius-fancy-controls'); box.innerHTML = '';
   const keys = [['htl', 'H top-left'], ['htr', 'H top-right'], ['hbr', 'H bottom-right'], ['hbl', 'H bottom-left'],
@@ -445,38 +634,351 @@ rIds.forEach((k) => $('r-' + k).addEventListener('input', renderRadius));
 $('radius-unit').addEventListener('change', renderRadius);
 $('radius-fancy').addEventListener('change', renderRadius);
 
+wireImport('radius-import', (raw) => {
+  const parsed = parseRadius(raw);
+  if (!parsed) return false;
+  if (parsed.fancy) {
+    $('radius-fancy').checked = true;
+    Object.assign(fancyState, parsed); delete fancyState.fancy;
+    buildFancyControls();
+  } else {
+    $('radius-fancy').checked = false;
+    $('radius-unit').value = parsed.unit === '%' ? '%' : 'px';
+    rIds.forEach((k) => { $('r-' + k).value = parsed[k]; });
+  }
+  renderRadius();
+  return true;
+});
+
 // ================= CLIP PATH =================
-let clipName = 'hexagon';
+// clipState holds the full editor state so the permalink can round-trip it.
+let clipState = { mode: 'polygon', points: PRESETS.hexagon.map(([x, y]) => [x, y]),
+  radius: 50, cx: 50, cy: 50, rx: 45, ry: 30, top: 10, right: 10, bottom: 10, left: 10, insetRadius: 0 };
+let selectedVertex = -1;
+
 function renderClipPresets() {
   const box = $('clip-presets'); box.innerHTML = '';
   CLIP_PRESETS.forEach((name) => {
     const c = document.createElement('button');
     c.className = 'chip'; c.textContent = name;
-    c.addEventListener('click', () => { clipName = name; renderClip(); });
+    c.addEventListener('click', () => {
+      clipState.mode = 'polygon';
+      clipState.points = PRESETS[name].map(([x, y]) => [x, y]);
+      selectedVertex = -1;
+      $('clip-mode').value = 'polygon';
+      syncClipModeUI(); renderClip();
+    });
     box.appendChild(c);
   });
 }
+
+function clipStateForCss() {
+  if (clipState.mode === 'inset') return { mode: 'inset', top: clipState.top, right: clipState.right,
+    bottom: clipState.bottom, left: clipState.left, radius: clipState.insetRadius };
+  return clipState;
+}
+
+function syncClipModeUI() {
+  const mode = $('clip-mode').value; clipState.mode = mode;
+  $('clip-polygon-controls').hidden = mode !== 'polygon';
+  $('clip-circle-controls').hidden = mode !== 'circle';
+  $('clip-ellipse-controls').hidden = mode !== 'ellipse';
+  $('clip-inset-controls').hidden = mode !== 'inset';
+  $('clip-hint').style.display = mode === 'polygon' ? '' : 'none';
+}
+
 function renderClip() {
-  const css = presetCss(clipName);
-  $('clip-preview').style.clipPath = css;
+  const css = clipStateCss(clipStateForCss());
+  $('clip-shape').style.clipPath = css;
+  renderClipHandles();
   setOutput('clip-path', css);
 }
 
-// ---- per-tab initial render dispatch ----
+function renderClipHandles() {
+  const wrap = $('clip-handles'); wrap.innerHTML = '';
+  $('clip-remove-vertex').disabled = !(clipState.mode === 'polygon' && selectedVertex >= 0);
+  if (clipState.mode !== 'polygon') return;
+  clipState.points.forEach(([x, y], i) => {
+    const h = document.createElement('div');
+    h.className = 'vertex' + (i === selectedVertex ? ' selected' : '');
+    h.style.left = x + '%'; h.style.top = y + '%';
+    h.tabIndex = 0;
+    h.addEventListener('pointerdown', (ev) => startVertexDrag(ev, i));
+    wrap.appendChild(h);
+  });
+}
+
+function startVertexDrag(ev, i) {
+  ev.preventDefault();
+  selectedVertex = i; renderClipHandles();
+  const stage = $('clip-stage');
+  const move = (e) => {
+    const rect = stage.getBoundingClientRect();
+    const x = Math.max(0, Math.min(100, Math.round(((e.clientX - rect.left) / rect.width) * 100)));
+    const y = Math.max(0, Math.min(100, Math.round(((e.clientY - rect.top) / rect.height) * 100)));
+    clipState.points[i] = [x, y];
+    renderClip();
+  };
+  const up = () => { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); };
+  window.addEventListener('pointermove', move);
+  window.addEventListener('pointerup', up);
+}
+
+// Click the stage (not a handle) on an edge to add a point there.
+$('clip-stage').addEventListener('click', (e) => {
+  if (clipState.mode !== 'polygon') return;
+  if (e.target.classList.contains('vertex')) return;
+  const rect = e.currentTarget.getBoundingClientRect();
+  const x = Math.max(0, Math.min(100, Math.round(((e.clientX - rect.left) / rect.width) * 100)));
+  const y = Math.max(0, Math.min(100, Math.round(((e.clientY - rect.top) / rect.height) * 100)));
+  // insert after the nearest existing point so the polygon stays sensible
+  const pts = clipState.points;
+  let bestI = 0, bestD = Infinity;
+  pts.forEach(([px, py], i) => {
+    const d = (px - x) ** 2 + (py - y) ** 2;
+    if (d < bestD) { bestD = d; bestI = i; }
+  });
+  pts.splice(bestI + 1, 0, [x, y]);
+  selectedVertex = bestI + 1;
+  renderClip();
+});
+
+function removeSelectedVertex() {
+  if (clipState.mode !== 'polygon' || selectedVertex < 0) return;
+  if (clipState.points.length <= 3) return; // need >= 3 for a polygon
+  clipState.points.splice(selectedVertex, 1);
+  selectedVertex = -1;
+  renderClip();
+}
+$('clip-remove-vertex').addEventListener('click', removeSelectedVertex);
+window.addEventListener('keydown', (e) => {
+  if ((e.key === 'Delete' || e.key === 'Backspace') && activeTab === 'clip' && selectedVertex >= 0) {
+    e.preventDefault(); removeSelectedVertex();
+  }
+});
+
+$('clip-mode').addEventListener('change', () => { selectedVertex = -1; syncClipModeUI(); renderClip(); });
+
+function buildClipPrimitiveControls() {
+  slider('clip-circle-controls', [
+    ['radius', 'Radius', 0, 100, clipState.radius],
+    ['cx', 'Center X', 0, 100, clipState.cx],
+    ['cy', 'Center Y', 0, 100, clipState.cy],
+  ]);
+  slider('clip-ellipse-controls', [
+    ['rx', 'Radius X', 0, 100, clipState.rx],
+    ['ry', 'Radius Y', 0, 100, clipState.ry],
+    ['cx', 'Center X', 0, 100, clipState.cx],
+    ['cy', 'Center Y', 0, 100, clipState.cy],
+  ]);
+  slider('clip-inset-controls', [
+    ['top', 'Top', 0, 100, clipState.top],
+    ['right', 'Right', 0, 100, clipState.right],
+    ['bottom', 'Bottom', 0, 100, clipState.bottom],
+    ['left', 'Left', 0, 100, clipState.left],
+    ['insetRadius', 'Corner radius (px)', 0, 200, clipState.insetRadius],
+  ]);
+}
+
+// Build a labelled slider group whose inputs write straight into clipState.
+function slider(containerId, rows) {
+  const box = $(containerId); box.innerHTML = '';
+  rows.forEach(([key, label, min, max, val]) => {
+    const f = document.createElement('div'); f.className = 'field';
+    f.innerHTML = `<label>${label} <span class="val" data-v="${key}">${val}</span></label>
+      <input type="range" min="${min}" max="${max}" value="${val}" data-ck="${key}">`;
+    box.appendChild(f);
+  });
+  box.querySelectorAll('[data-ck]').forEach((inp) =>
+    inp.addEventListener('input', (e) => {
+      const key = e.target.dataset.ck;
+      clipState[key] = +e.target.value;
+      box.querySelector(`[data-v="${key}"]`).textContent = e.target.value;
+      renderClip();
+    }));
+}
+
+wireImport('clip-import', (raw) => {
+  const parsed = parseClip(raw);
+  if (!parsed) return false;
+  selectedVertex = -1;
+  if (parsed.mode === 'polygon') {
+    clipState.mode = 'polygon'; clipState.points = parsed.points;
+  } else if (parsed.mode === 'circle') {
+    Object.assign(clipState, { mode: 'circle', radius: parsed.radius, cx: parsed.cx, cy: parsed.cy });
+  } else if (parsed.mode === 'ellipse') {
+    Object.assign(clipState, { mode: 'ellipse', rx: parsed.rx, ry: parsed.ry, cx: parsed.cx, cy: parsed.cy });
+  } else if (parsed.mode === 'inset') {
+    Object.assign(clipState, { mode: 'inset', top: parsed.top, right: parsed.right,
+      bottom: parsed.bottom, left: parsed.left, insetRadius: parsed.radius });
+  }
+  $('clip-mode').value = clipState.mode;
+  buildClipPrimitiveControls(); syncClipModeUI(); renderClip();
+  return true;
+});
+
+// ================= IMPORT (paste-to-edit) HELPER =================
+function wireImport(id, apply) {
+  const btn = $(id + '-btn'); const ta = $(id); const msg = $(id + '-msg');
+  if (!btn) return;
+  btn.addEventListener('click', () => {
+    const ok = apply(ta.value);
+    msg.textContent = ok ? 'Imported ✓' : 'Could not parse that CSS';
+    msg.className = 'import-msg ' + (ok ? 'ok' : 'err');
+    if (ok) ta.value = '';
+  });
+}
+
+// ================= TABS + FORMAT + OUTPUT =================
+const tabs = [...document.querySelectorAll('.tab')];
+const tabIdToKey = { 'tab-gradient': 'gradient', 'tab-box': 'box', 'tab-text': 'text', 'tab-radius': 'radius', 'tab-clip': 'clip' };
+const keyToTabId = Object.fromEntries(Object.entries(tabIdToKey).map(([k, v]) => [v, k]));
+
 const renderers = {
-  'tab-gradient': renderGradient,
-  'tab-box': renderBox,
-  'tab-text': renderText,
-  'tab-radius': renderRadius,
-  'tab-clip': renderClip,
+  gradient: renderGradient, box: renderBox, text: renderText, radius: renderRadius, clip: renderClip,
 };
+
+function selectTab(key, { skipRender } = {}) {
+  activeTab = key;
+  const tabId = keyToTabId[key];
+  tabs.forEach((t) => {
+    const active = t.id === tabId;
+    t.setAttribute('aria-selected', String(active));
+    $(t.getAttribute('aria-controls')).classList.toggle('active', active);
+  });
+  applySeo(key);
+  if (!skipRender) renderers[key]();
+  persist();
+}
+
+tabs.forEach((tab) => {
+  tab.addEventListener('click', () => selectTab(tabIdToKey[tab.id]));
+});
+
+document.querySelectorAll('.format-tab').forEach((ft) => {
+  ft.addEventListener('click', () => {
+    document.querySelectorAll('.format-tab').forEach((f) =>
+      f.setAttribute('aria-selected', String(f === ft)));
+    format = ft.dataset.fmt;
+    setOutput(current.property, current.value);
+  });
+});
+
+$('copy-btn').addEventListener('click', () => copyText($('output-code').textContent));
+$('copy-link-btn').addEventListener('click', () => copyText(shareUrl()));
+
+async function copyText(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    const msg = $('copied-msg'); msg.hidden = false;
+    setTimeout(() => { msg.hidden = true; }, 1400);
+  } catch { /* clipboard blocked */ }
+}
+
+// Update the <title>/<meta>/<h1>/lede for the active property (SEO + clarity).
+function applySeo(key) {
+  const p = propertyByTab(key);
+  if (!p) return;
+  document.title = p.title;
+  const md = document.querySelector('meta[name="description"]');
+  if (md) md.setAttribute('content', p.description);
+  $('page-h1').textContent = p.h1;
+  $('page-lede').textContent = p.lede;
+}
+
+// ================= PERMALINK + PERSISTENCE =================
+function collectState() {
+  return {
+    tab: activeTab,
+    gradient: gState,
+    box: boxState,
+    text: textState,
+    radius: { fancy: $('radius-fancy').checked,
+      tl: +$('r-tl').value, tr: +$('r-tr').value, br: +$('r-br').value, bl: +$('r-bl').value,
+      unit: $('radius-unit').value, ...fancyState },
+    clip: clipState,
+  };
+}
+
+function shareUrl() {
+  const token = encodeState(collectState());
+  const base = location.href.split('#')[0];
+  return base + '#' + token;
+}
+
+function persist() {
+  if (restoring) return;
+  const token = encodeState(collectState());
+  try { history.replaceState(null, '', '#' + token); } catch { /* ignore */ }
+  try { localStorage.setItem(LS_KEY, token); } catch { /* ignore */ }
+}
+
+function applyState(s) {
+  if (!s) return;
+  if (s.gradient && Array.isArray(s.gradient.stops)) {
+    loadGradient(s.gradient);
+  }
+  if (Array.isArray(s.box) && s.box.length) { boxState = s.box; buildBoxLayers(); renderBox(); }
+  if (Array.isArray(s.text) && s.text.length) { textState = s.text; buildTextLayers(); renderText(); }
+  if (s.radius && typeof s.radius === 'object') {
+    const r = s.radius;
+    $('radius-fancy').checked = !!r.fancy;
+    ['tl', 'tr', 'br', 'bl'].forEach((k) => { if (r[k] != null) $('r-' + k).value = r[k]; });
+    if (r.unit) $('radius-unit').value = r.unit === '%' ? '%' : 'px';
+    ['htl', 'htr', 'hbr', 'hbl', 'vtl', 'vtr', 'vbr', 'vbl'].forEach((k) => { if (r[k] != null) fancyState[k] = r[k]; });
+    buildFancyControls(); renderRadius();
+  }
+  if (s.clip && typeof s.clip === 'object' && s.clip.mode) {
+    clipState = { ...clipState, ...s.clip };
+    if (!Array.isArray(clipState.points) || clipState.points.length < 3) clipState.points = PRESETS.hexagon.map(([x, y]) => [x, y]);
+    $('clip-mode').value = clipState.mode;
+    buildClipPrimitiveControls(); syncClipModeUI(); renderClip();
+  }
+}
+
+// Resolve initial state: URL hash (path route OR encoded token) > localStorage > default.
+function bootstrapState() {
+  restoring = true;
+  let startTab = 'gradient';
+
+  // path-based SEO deep link, e.g. /cssforge/clip-path/ -> clip tab
+  const seg = location.pathname.replace(/\/+$/, '').split('/').pop();
+  const routed = propertyByRoute(seg);
+  if (routed) startTab = routed.tab;
+
+  const hash = location.hash.replace(/^#/, '');
+  let restored = null;
+  if (hash) restored = stateFromToken(hash);
+  if (!restored) {
+    try {
+      const saved = localStorage.getItem(LS_KEY);
+      if (saved) restored = stateFromToken(saved);
+    } catch { /* ignore */ }
+  }
+
+  if (restored) {
+    applyState(restored);
+    startTab = restored.tab || startTab;
+  }
+  restoring = false;
+  selectTab(startTab);
+}
 
 // ---- init ----
 renderGradientPresets(); buildGradientStops(); syncGradientTypeUI(); renderGradient();
-renderBoxPresets(); buildBoxLayers();
+renderBoxPresets(); buildBoxLayers(); renderBoxGallery();
 renderTextPresets(); buildTextLayers();
 buildFancyControls();
-renderClipPresets();
+renderClipPresets(); buildClipPrimitiveControls(); syncClipModeUI();
+bootstrapState();
+
+// Theme toggle (persisted; the pre-paint script in <head> reads it back).
+$('theme-toggle').addEventListener('click', () => {
+  const root = document.documentElement;
+  const light = root.getAttribute('data-theme') === 'light';
+  if (light) { root.removeAttribute('data-theme'); try { localStorage.setItem('cssforge:theme', 'dark'); } catch {} }
+  else { root.setAttribute('data-theme', 'light'); try { localStorage.setItem('cssforge:theme', 'light'); } catch {} }
+});
 </script>
 </body>
 </html>

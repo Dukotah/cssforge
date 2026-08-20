@@ -79,3 +79,17 @@ export function insetCss({ top = 10, right = 10, bottom = 10, left = 10, radius 
   const rad = round(clamp(Number(radius) || 0, 0, 1000), 2);
   return rad > 0 ? `${base} round ${rad}px)` : `${base})`;
 }
+
+/** Resolve a full clip editor state -> a `clip-path` value.
+ * state = { mode, points?, radius?, cx?, cy?, rx?, ry?, top?, right?, bottom?, left? }
+ * Unknown / missing mode falls back to 'none' so the UI never emits garbage. */
+export function clipStateCss(state = {}) {
+  const mode = state && typeof state === 'object' ? state.mode : undefined;
+  switch (mode) {
+    case 'polygon': return polygonCss(state.points);
+    case 'circle': return circleCss(state);
+    case 'ellipse': return ellipseCss(state);
+    case 'inset': return insetCss(state);
+    default: return 'none';
+  }
+}

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>https://dukotah.github.io/cssforge/</loc>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://dukotah.github.io/cssforge/gradient/</loc>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://dukotah.github.io/cssforge/box-shadow/</loc>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://dukotah.github.io/cssforge/text-shadow/</loc>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://dukotah.github.io/cssforge/border-radius/</loc>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://dukotah.github.io/cssforge/clip-path/</loc>
+    <changefreq>monthly</changefreq>
+  </url>
+</urlset>

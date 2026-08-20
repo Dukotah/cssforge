@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CSS Clip-Path Maker — drag polygon vertices | CSSForge</title>
+<meta name="description" content="Interactive clip-path editor: drag polygon vertices, add or remove points, and switch to circle, ellipse or inset modes. Percentage output scales to any element. No signup." />
+<meta name="keywords" content="clip-path maker, css clip path generator, polygon clip path, image mask css" />
+<link rel="canonical" href="https://dukotah.github.io/cssforge/clip-path/" />
+<link rel="stylesheet" href="../styles/main.css" />
+<script>
+  // Deep-link into the single-page app on the matching tab.
+  location.replace('../#' + btoa(JSON.stringify({ tab: 'clip' })).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''));
+</script>
+</head>
+<body>
+<header>
+  <h1>CSS Clip-Path Maker</h1>
+  <p>Interactive clip-path editor: drag polygon vertices, add or remove points, and switch to circle, ellipse or inset modes. Percentage output scales to any element. No signup.</p>
+</header>
+<main style="max-width:760px;margin:0 auto;padding:1.5rem">
+  <p class="lede">Drag the vertices directly on the preview to shape a polygon, click an edge to add a point, or select a handle and delete it. Switch to circle, ellipse or inset (rounded-rect) modes for the CSS primitives. Every value is a percentage, so the clip-path scales to any element size.</p>
+  <p style="text-align:center;margin-top:1.5rem">
+    <a class="btn primary" href="../#" style="display:inline-block;text-decoration:none">Open the CSS Clip-Path Maker &rarr;</a>
+  </p>
+  <p style="color:var(--muted);text-align:center">Part of <a href="../">CSSForge</a> — the zero-signup visual CSS toolkit: gradients, box &amp; text shadows, border-radius and clip-path in one place.</p>
+</main>
+<noscript><p style="text-align:center"><a href="../">Open CSSForge</a></p></noscript>
+</body>
+</html>

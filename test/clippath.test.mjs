@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   PRESETS, normalizePoints, polygonCss, presetCss,
-  circleCss, ellipseCss, insetCss,
+  circleCss, ellipseCss, insetCss, clipStateCss,
 } from '../src/clippath.js';
 
 test('triangle preset renders', () => {
@@ -76,4 +76,35 @@ test('insetCss clamps percentages', () => {
 test('polygon rounds fractional coordinates', () => {
   assert.equal(polygonCss([[33.3333, 0], [0, 100], [100, 100]]),
     'polygon(33.33% 0%, 0% 100%, 100% 100%)');
+});
+
+test('clipStateCss dispatches on mode: polygon', () => {
+  assert.equal(clipStateCss({ mode: 'polygon', points: [[50, 0], [0, 100], [100, 100]] }),
+    'polygon(50% 0%, 0% 100%, 100% 100%)');
+});
+
+test('clipStateCss dispatches on mode: circle', () => {
+  assert.equal(clipStateCss({ mode: 'circle', radius: 40, cx: 30, cy: 60 }),
+    'circle(40% at 30% 60%)');
+});
+
+test('clipStateCss dispatches on mode: ellipse', () => {
+  assert.equal(clipStateCss({ mode: 'ellipse', rx: 45, ry: 30, cx: 50, cy: 50 }),
+    'ellipse(45% 30% at 50% 50%)');
+});
+
+test('clipStateCss dispatches on mode: inset', () => {
+  assert.equal(clipStateCss({ mode: 'inset', top: 5, right: 5, bottom: 5, left: 5, radius: 8 }),
+    'inset(5% 5% 5% 5% round 8px)');
+});
+
+test('clipStateCss falls back to none on unknown/missing mode', () => {
+  assert.equal(clipStateCss({ mode: 'blob' }), 'none');
+  assert.equal(clipStateCss({}), 'none');
+  assert.equal(clipStateCss(null), 'none');
+  assert.equal(clipStateCss(undefined), 'none');
+});
+
+test('clipStateCss polygon with too few points -> none', () => {
+  assert.equal(clipStateCss({ mode: 'polygon', points: [[0, 0], [100, 100]] }), 'none');
 });

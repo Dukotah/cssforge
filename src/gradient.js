@@ -15,10 +15,20 @@ export const GRADIENT_TYPES = {
 
 export const RADIAL_SHAPES = { ellipse: 'ellipse', circle: 'circle' };
 
+// Valid radial-gradient <extent-keyword> sizes. '' means "omit the size".
+export const RADIAL_SIZES = {
+  '': '(default)',
+  'closest-side': 'closest-side',
+  'closest-corner': 'closest-corner',
+  'farthest-side': 'farthest-side',
+  'farthest-corner': 'farthest-corner',
+};
+
 const DEFAULT = {
   type: 'linear',
   angle: 90, // deg, for linear
   shape: 'ellipse', // for radial
+  size: '', // for radial extent keyword
   position: 'center', // for radial/conic
   fromAngle: 0, // for conic
   stops: [
@@ -34,6 +44,7 @@ export function normalizeGradient(input = {}) {
   g.angle = clamp(Number(g.angle), 0, 360);
   g.fromAngle = clamp(Number(g.fromAngle), 0, 360);
   g.shape = RADIAL_SHAPES[g.shape] ? g.shape : 'ellipse';
+  g.size = Object.prototype.hasOwnProperty.call(RADIAL_SIZES, g.size) ? g.size : '';
   const stops = Array.isArray(input.stops) && input.stops.length
     ? input.stops
     : DEFAULT.stops;
@@ -70,7 +81,8 @@ export function gradientCss(input) {
   const g = normalizeGradient(input);
   const stops = stopsToCss(g.stops);
   if (g.type === 'radial') {
-    return `radial-gradient(${g.shape} at ${g.position}, ${stops})`;
+    const shapeSize = g.size ? `${g.shape} ${g.size}` : g.shape;
+    return `radial-gradient(${shapeSize} at ${g.position}, ${stops})`;
   }
   if (g.type === 'conic') {
     return `conic-gradient(from ${round(g.fromAngle, 2)}deg at ${g.position}, ${stops})`;

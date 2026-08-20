@@ -1,6 +1,6 @@
 {
   "name": "cssforge",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Visual CSS toolkit — generate gradients, box shadows, text shadows, border-radius and clip-path with sliders and copy production-ready CSS, SCSS or Tailwind instantly. No signup.",
   "type": "module",
   "license": "MIT",
