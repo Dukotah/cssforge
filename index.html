@@ -279,6 +279,7 @@ import {
 } from './src/parse.js';
 import { encodeState, stateFromToken } from './src/serialize.js';
 import { propertyByTab, propertyByRoute } from './src/seo.js';
+import { escAttr } from './src/escape.js';
 import {
   GRADIENT_PRESETS, BOX_SHADOW_PRESETS, TEXT_SHADOW_PRESETS, CLIP_PRESETS,
   BOX_SHADOW_GALLERY, randomGradient,
@@ -328,15 +329,16 @@ function loadGradient(p) {
 function buildGradientStops() {
   const list = $('grad-stops'); list.innerHTML = '';
   gState.stops.forEach((stop, i) => {
-    const alpha = stop.alpha ?? 1;
+    const alpha = Number(stop.alpha ?? 1) || 0;
+    const pos = Number(stop.pos ?? 0) || 0;
     const el = document.createElement('div'); el.className = 'stop';
     el.innerHTML = `
       <div class="stop-head"><span>Stop ${i + 1}</span>
         <button class="icon-btn" title="Remove" data-rm="${i}">&times;</button></div>
-      <input type="color" value="${stop.hex}" data-color="${i}" aria-label="Stop ${i + 1} color" />
+      <input type="color" value="${escAttr(stop.hex)}" data-color="${i}" aria-label="Stop ${i + 1} color" />
       <div class="field" style="margin:.5rem 0 0">
-        <label>Position <span class="val">${Math.round(stop.pos ?? 0)}%</span></label>
-        <input type="range" min="0" max="100" value="${stop.pos ?? 0}" data-pos="${i}" aria-label="Stop ${i + 1} position" />
+        <label>Position <span class="val">${Math.round(pos)}%</span></label>
+        <input type="range" min="0" max="100" value="${pos}" data-pos="${i}" aria-label="Stop ${i + 1} position" />
       </div>
       <div class="field" style="margin:.5rem 0 0">
         <label>Opacity <span class="val">${alpha}</span></label>
@@ -478,9 +480,14 @@ function renderBoxGallery() {
 }
 
 function shadowLayerControls(l, i, opts) {
+  // Coerce every numeric field to a number and escape the hex — a layer can
+  // arrive from an untrusted permalink / localStorage and lands in innerHTML.
+  const n = (v) => Number(v) || 0;
+  const x = n(l.x), y = n(l.y), blur = n(l.blur), sp = n(l.spread);
+  const hex = escAttr(l.color.hex), alpha = n(l.color.alpha);
   const spread = opts.spread ? `
-    <div class="field"><label>Spread <span class="val">${l.spread}px</span></label>
-      <input type="range" min="-50" max="50" value="${l.spread}" data-f="spread" data-i="${i}"></div>` : '';
+    <div class="field"><label>Spread <span class="val">${sp}px</span></label>
+      <input type="range" min="-50" max="50" value="${sp}" data-f="spread" data-i="${i}"></div>` : '';
   const inset = opts.inset ? `
     <div class="checkbox-field"><input type="checkbox" ${l.inset ? 'checked' : ''} data-f="inset" data-i="${i}" id="inset-${i}">
       <label for="inset-${i}" style="margin:0">Inset</label></div>` : '';
@@ -488,14 +495,14 @@ function shadowLayerControls(l, i, opts) {
     <div class="layer-head"><span>Layer ${i + 1}</span>
       <button class="icon-btn" data-rml="${i}" title="Remove">&times;</button></div>
     <div class="row">
-      <div class="field"><label>X <span class="val">${l.x}px</span></label><input type="range" min="-50" max="50" value="${l.x}" data-f="x" data-i="${i}"></div>
-      <div class="field"><label>Y <span class="val">${l.y}px</span></label><input type="range" min="-50" max="50" value="${l.y}" data-f="y" data-i="${i}"></div>
+      <div class="field"><label>X <span class="val">${x}px</span></label><input type="range" min="-50" max="50" value="${x}" data-f="x" data-i="${i}"></div>
+      <div class="field"><label>Y <span class="val">${y}px</span></label><input type="range" min="-50" max="50" value="${y}" data-f="y" data-i="${i}"></div>
     </div>
-    <div class="field"><label>Blur <span class="val">${l.blur}px</span></label><input type="range" min="0" max="100" value="${l.blur}" data-f="blur" data-i="${i}"></div>
+    <div class="field"><label>Blur <span class="val">${blur}px</span></label><input type="range" min="0" max="100" value="${blur}" data-f="blur" data-i="${i}"></div>
     ${spread}
-    <input type="color" value="${l.color.hex}" data-f="color" data-i="${i}" aria-label="Layer ${i + 1} color">
-    <div class="field" style="margin:.5rem 0 0"><label>Opacity <span class="val">${l.color.alpha}</span></label>
-      <input type="range" min="0" max="1" step="0.05" value="${l.color.alpha}" data-f="alpha" data-i="${i}"></div>
+    <input type="color" value="${hex}" data-f="color" data-i="${i}" aria-label="Layer ${i + 1} color">
+    <div class="field" style="margin:.5rem 0 0"><label>Opacity <span class="val">${alpha}</span></label>
+      <input type="range" min="0" max="1" step="0.05" value="${alpha}" data-f="alpha" data-i="${i}"></div>
     ${inset}`;
 }
 
@@ -618,8 +625,9 @@ function buildFancyControls() {
                 ['vtl', 'V top-left'], ['vtr', 'V top-right'], ['vbr', 'V bottom-right'], ['vbl', 'V bottom-left']];
   keys.forEach(([k, label]) => {
     const f = document.createElement('div'); f.className = 'field';
-    f.innerHTML = `<label>${label} <span class="val" id="f-${k}-val">${fancyState[k]}%</span></label>
-      <input type="range" min="0" max="100" value="${fancyState[k]}" data-fk="${k}">`;
+    const fv = Number(fancyState[k]) || 0;
+    f.innerHTML = `<label>${label} <span class="val" id="f-${k}-val">${fv}%</span></label>
+      <input type="range" min="0" max="100" value="${fv}" data-fk="${k}">`;
     box.appendChild(f);
   });
   box.querySelectorAll('[data-fk]').forEach((inp) =>
@@ -785,8 +793,9 @@ function slider(containerId, rows) {
   const box = $(containerId); box.innerHTML = '';
   rows.forEach(([key, label, min, max, val]) => {
     const f = document.createElement('div'); f.className = 'field';
-    f.innerHTML = `<label>${label} <span class="val" data-v="${key}">${val}</span></label>
-      <input type="range" min="${min}" max="${max}" value="${val}" data-ck="${key}">`;
+    const v = Number(val) || 0; // clipState values can arrive from an untrusted permalink
+    f.innerHTML = `<label>${label} <span class="val" data-v="${key}">${v}</span></label>
+      <input type="range" min="${min}" max="${max}" value="${v}" data-ck="${key}">`;
     box.appendChild(f);
   });
   box.querySelectorAll('[data-ck]').forEach((inp) =>
@@ -965,6 +974,10 @@ function bootstrapState() {
 }
 
 // ---- init ----
+// Suppress persistence during the initial default render — otherwise renderGradient()
+// et al. call persist(), which history.replaceState()s over the incoming permalink
+// hash before bootstrapState() can read it (defaults would clobber the shared link).
+restoring = true;
 renderGradientPresets(); buildGradientStops(); syncGradientTypeUI(); renderGradient();
 renderBoxPresets(); buildBoxLayers(); renderBoxGallery();
 renderTextPresets(); buildTextLayers();

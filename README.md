@@ -43,7 +43,7 @@ All the generation logic lives in dependency-free ES modules under [`src/`](src/
 node --test
 ```
 
-175 tests cover color conversion, gradient/shadow/radius/clip-path string output, the clip-state dispatcher, shorthand collapsing, Tailwind space-encoding, paste-to-edit parsers, permalink round-trips, per-property SEO metadata + sitemap, preset validity, and an adversarial/injection/boundary suite.
+180 tests cover color conversion, gradient/shadow/radius/clip-path string output, the clip-state dispatcher, shorthand collapsing, Tailwind space-encoding, paste-to-edit parsers, permalink round-trips, per-property SEO metadata + sitemap, HTML-attribute escaping of untrusted permalink values, preset validity, and an adversarial/injection/boundary suite.
 
 ## Changelog
 
